@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+figures/output/
+outputs/
+slurm-*.out
+*.h5
+*.npz
+*.pt

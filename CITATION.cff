@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code or the figure data, please cite the paper below."
+title: "SPECTRA: probabilistic deep-learning emulator of coastal storm tide"
+type: software
+license: MIT
+authors:
+  - family-names: Radfar
+    given-names: Soheil
+    affiliation: Princeton University
+  - family-names: Lin
+    given-names: Ning
+    affiliation: Princeton University
+  - family-names: Rahnemoonfar
+    given-names: Maryam
+    affiliation: Lehigh University
+preferred-citation:
+  type: article
+  title: "Deep Learning of Spatially Coherent Probabilistic Coastal Water Level Dynamics"
+  journal: "Water Resources Research"
+  authors:
+    - family-names: Radfar
+      given-names: Soheil
+    - family-names: Lin
+      given-names: Ning
+    - family-names: Rahnemoonfar
+      given-names: Maryam

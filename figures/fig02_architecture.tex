@@ -1,0 +1,884 @@
+\documentclass[tikz,border=7pt]{standalone}
+
+\usepackage{amsmath,bm}
+\usepackage{newtxtext,newtxmath}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  calc,
+  fit,
+  backgrounds,
+  decorations.pathmorphing,
+  decorations.pathreplacing
+}
+
+\definecolor{navy}{HTML}{0B2E5E}
+\definecolor{blue}{HTML}{1F77B4}
+\definecolor{sky}{HTML}{DDF0FF}
+\definecolor{orange}{HTML}{E96A25}
+\definecolor{lightorange}{HTML}{F8D7C0}
+\definecolor{green}{HTML}{238B45}
+\definecolor{lightgreen}{HTML}{DFF4E8}
+\definecolor{purple}{HTML}{6F4AA8}
+\definecolor{lightpurple}{HTML}{EFE6FA}
+\definecolor{cream}{HTML}{F7F3EA}
+
+\tikzset{
+  arr/.style={
+    -{Latex[length=2.7mm,width=2.0mm]},
+    draw=navy,
+    line width=0.9pt,
+    rounded corners=2pt
+  },
+  arrblk/.style={
+    -{Latex[length=2.7mm,width=2.0mm]},
+    draw=black,
+    line width=0.85pt,
+    rounded corners=2pt
+  },
+  arrpurp/.style={
+    -{Latex[length=2.7mm,width=2.0mm]},
+    draw=purple,
+    line width=0.9pt,
+    dashed,
+    rounded corners=2pt
+  },
+  group/.style={
+    rounded corners=8pt,
+    draw=black,
+    dashed,
+    line width=0.9pt,
+    fill=cream,
+    inner sep=8pt
+  },
+  groupclear/.style={
+    rounded corners=8pt,
+    draw=black,
+    dashed,
+    line width=0.9pt,
+    fill=none,
+    inner sep=13pt
+  },
+  gtitle/.style={
+    font=\bfseries\scriptsize,
+    fill=white,
+    inner sep=2pt,
+    align=center
+  },
+  lab/.style={
+    font=\bfseries\footnotesize,
+    align=center
+  },
+  box/.style={
+    rounded corners=3pt,
+    draw=navy,
+    line width=0.95pt,
+    fill=white,
+    align=center,
+    font=\footnotesize,
+    inner sep=4pt
+  },
+  smallbox/.style={
+    rounded corners=2.5pt,
+    draw=navy,
+    line width=0.85pt,
+    fill=white,
+    align=center,
+    font=\scriptsize,
+    inner sep=3pt
+  },
+  enc/.style={
+    rounded corners=2.5pt,
+    draw=black,
+    line width=0.85pt,
+    fill=orange,
+    text=white,
+    align=center,
+    font=\bfseries\footnotesize,
+    inner sep=4pt
+  },
+  read/.style={
+    rounded corners=2.5pt,
+    draw=black,
+    line width=0.85pt,
+    fill=lightorange,
+    align=center,
+    font=\bfseries\footnotesize,
+    inner sep=4pt
+  },
+  trans/.style={
+    rounded corners=2.5pt,
+    draw=black,
+    line width=0.85pt,
+    fill=blue,
+    text=white,
+    align=center,
+    font=\bfseries\footnotesize,
+    inner sep=4pt
+  },
+  head/.style={
+    rounded corners=3pt,
+    draw=black,
+    line width=0.85pt,
+    fill=sky,
+    align=center,
+    font=\footnotesize,
+    inner sep=4pt
+  },
+  latent/.style={
+    rounded corners=3pt,
+    draw=purple,
+    line width=0.95pt,
+    fill=lightpurple,
+    align=center,
+    font=\footnotesize,
+    inner sep=4pt
+  }
+}
+
+\newcommand{\GridIcon}{%
+\begin{tikzpicture}[scale=0.22,baseline=-0.5ex]
+  \foreach \x in {0,1,2,3}{
+    \draw[blue!70,line width=0.35pt] (\x,0)--(\x,3);
+  }
+  \foreach \y in {0,1,2,3}{
+    \draw[blue!70,line width=0.35pt] (0,\y)--(3,\y);
+  }
+  \foreach \x in {0,1,2,3}{
+    \foreach \y in {0,1,2,3}{
+      \fill[navy] (\x,\y) circle (1.1pt);
+    }
+  }
+\end{tikzpicture}}
+
+\newcommand{\GraphIcon}{%
+\begin{tikzpicture}[scale=0.24,baseline=-0.5ex]
+  \coordinate (a) at (0,0.9);
+  \coordinate (b) at (1.1,1.8);
+  \coordinate (c) at (2.3,1.0);
+  \coordinate (d) at (1.4,-0.1);
+  \coordinate (e) at (0.2,-0.35);
+  \draw[navy,line width=0.65pt]
+    (a)--(b)--(c)--(d)--(e)--(a)--(d) (b)--(d);
+  \foreach \p in {a,b,c,d,e}{
+    \fill[sky,draw=navy,line width=0.55pt] (\p) circle (3.1pt);
+  }
+\end{tikzpicture}}
+
+\newcommand{\StationIcon}{%
+\begin{tikzpicture}[scale=0.24,baseline=-0.5ex]
+  \foreach \x/\y in {0/0,1/0.55,2/0.1,3/0.75}{
+    \fill[sky,draw=navy,line width=0.55pt] (\x,\y) circle (3.4pt);
+  }
+  \draw[navy,line width=0.65pt] (0,0)--(1,0.55)--(2,0.1)--(3,0.75);
+\end{tikzpicture}}
+
+\newcommand{\DistIcon}{%
+\begin{tikzpicture}[scale=0.24,baseline=-0.5ex]
+  \draw[navy,line width=0.75pt] (-1.35,0)--(1.35,0);
+  \draw[navy,line width=0.9pt,domain=-1.22:1.22,samples=50]
+    plot (\x,{1.20*exp(-2.2*\x*\x)});
+\end{tikzpicture}}
+
+\newcommand{\WaveIcon}{%
+\begin{tikzpicture}[scale=0.24,baseline=-0.5ex]
+  \draw[
+    navy,
+    line width=0.85pt,
+    decorate,
+    decoration={snake,amplitude=1.1pt,segment length=7pt}
+  ] (0,0) -- (2.6,0);
+  \draw[
+    navy,
+    line width=0.85pt,
+    decorate,
+    decoration={snake,amplitude=1.1pt,segment length=7pt}
+  ] (0,-0.32) -- (2.6,-0.32);
+\end{tikzpicture}}
+
+\begin{document}
+
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% =========================================================
+% INPUT FORCING GRAPHS (5 snapshots: t-24h, t-18h, t-12h, t-6h, t)
+% =========================================================
+\node[lab] at (0.35,9.3) {Input forcing\\graph};
+
+\node[font=\footnotesize] at (-0.15,8.45) {$t-24$ h};
+\node[font=\footnotesize] at (-0.15,7.25) {$t-18$ h};
+\node[font=\footnotesize] at (-0.15,6.05) {$t-12$ h};
+\node[font=\footnotesize] at (-0.15,4.79) {$t-6$ h};
+\node[font=\footnotesize] at (-0.15,3.60) {$t$};
+
+\node (g1) at (0.85,8.45) {\GridIcon};
+\node (g2) at (0.85,7.25) {\GridIcon};
+\node (g3) at (0.85,6.05) {\GridIcon};
+\node (g4) at (0.85,4.79) {\GridIcon};
+\node (g5) at (0.85,3.60) {\GridIcon};
+
+% =========================================================
+% SHARED GRAPH ENCODING (5 encoders, shared weights)
+% =========================================================
+\node[enc, minimum width=2.05cm, minimum height=0.70cm] (e1) at (3.25,8.45)
+{GraphSAGE\\encoder};
+\node[enc, minimum width=2.05cm, minimum height=0.70cm] (e2) at (3.25,7.25)
+{GraphSAGE\\encoder};
+\node[enc, minimum width=2.05cm, minimum height=0.70cm] (e3) at (3.25,6.05)
+{GraphSAGE\\encoder};
+\node[enc, minimum width=2.05cm, minimum height=0.70cm] (e4) at (3.25,4.79)
+{GraphSAGE\\encoder};
+\node[enc, minimum width=2.05cm, minimum height=0.70cm] (e5) at (3.25,3.60)
+{GraphSAGE\\encoder};
+
+\draw[arr] (g1.east) -- (e1.west);
+\draw[arr] (g2.east) -- (e2.west);
+\draw[arr] (g3.east) -- (e3.west);
+\draw[arr] (g4.east) -- (e4.west);
+\draw[arr] (g5.east) -- (e5.west);
+
+% Five vertical dashed shared-weight links between adjacent GraphSAGE encoders
+\foreach \xshift in {-0.70,-0.35,0,0.35,0.70} {
+  \draw[
+    purple,
+    dashed,
+    line width=0.8pt
+  ]
+  ($(e1.south)+(\xshift,-0.03)$) -- ($(e2.north)+(\xshift,0.03)$);
+
+  \draw[
+    purple,
+    dashed,
+    line width=0.8pt
+  ]
+  ($(e2.south)+(\xshift,-0.03)$) -- ($(e3.north)+(\xshift,0.03)$);
+
+  \draw[
+    purple,
+    dashed,
+    line width=0.8pt
+  ]
+  ($(e3.south)+(\xshift,-0.03)$) -- ($(e4.north)+(\xshift,0.03)$);
+
+  \draw[
+    purple,
+    dashed,
+    line width=0.8pt
+  ]
+  ($(e4.south)+(\xshift,-0.03)$) -- ($(e5.north)+(\xshift,0.03)$);
+}
+
+% Purple labels on two connector groups
+\node[
+  font=\tiny,
+  text=purple,
+  align=center,
+  fill=none,
+  inner sep=1pt
+] at ($(e1.south)!0.5!(e2.north)+(0.0,0)$) {shared weights};
+
+\node[
+  font=\tiny,
+  text=purple,
+  align=center,
+  fill=none,
+  inner sep=1pt
+] at ($(e2.south)!0.5!(e3.north)+(0.0,0)$) {shared weights};
+
+\node[
+  font=\tiny,
+  text=purple,
+  align=center,
+  fill=none,
+  inner sep=1pt
+] at ($(e3.south)!0.5!(e4.north)+(0.0,0)$) {shared weights};
+
+\node[
+  font=\tiny,
+  text=purple,
+  align=center,
+  fill=none,
+  inner sep=1pt
+] at ($(e4.south)!0.5!(e5.north)+(0.0,0)$) {shared weights};
+
+\begin{scope}[on background layer]
+  \node[group, fit=(e1)(e2)(e3)(e4)(e5)] (spgroup) {};
+  \node[gtitle] at ($(spgroup.north)+(0,0.24)$)
+  {Spatial graph encoding};
+\end{scope}
+
+% =========================================================
+% STATION-CONDITIONED READOUT  (5 forcing readouts + 1 static readout)
+% =========================================================
+\node[
+  smallbox,
+  fill=sky,
+  minimum width=2.40cm,
+  minimum height=0.62cm
+] (meta) at (6.25,8.50)
+{Station descriptor\\\scriptsize lat/lon, M2 amplitude};
+
+\node[read, minimum width=2.00cm, minimum height=0.70cm] (r1) at (6.25,7.00)
+{Cross-attn\\readout};
+\node[read, minimum width=2.00cm, minimum height=0.70cm] (r2) at (6.25,6.15)
+{Cross-attn\\readout};
+\node[read, minimum width=2.00cm, minimum height=0.70cm] (r3) at (6.25,5.30)
+{Cross-attn\\readout};
+\node[read, minimum width=2.00cm, minimum height=0.70cm] (r4) at (6.25,4.45)
+{Cross-attn\\readout};
+\node[read, minimum width=2.00cm, minimum height=0.70cm] (r5) at (6.25,3.60)
+{Cross-attn\\readout};
+
+\draw[arr] (e1.east) -- (r1.west);
+\draw[arr] (e2.east) -- (r2.west);
+\draw[arr] (e3.east) -- (r3.west);
+\draw[arr] (e4.east) -- (r4.west);
+\draw[arr] (e5.east) -- (r5.west);
+
+% Metadata bus: vertical trunk on the LEFT of the readouts (clear of east outputs)
+\coordinate (mbus_top) at (4.85,8.50);
+\coordinate (mbus_bot) at (4.85,2.55);
+
+\draw[arrblk,-] (meta.west) -- (mbus_top);
+\draw[arrblk,-] (mbus_top) -- (mbus_bot);
+\draw[arrblk] (4.85,7.00) -- ($(r1.west)+(-0.01,0.00)$);
+\draw[arrblk] (4.85,6.15) -- ($(r2.west)+(-0.01,0.00)$);
+\draw[arrblk] (4.85,5.30) -- ($(r3.west)+(-0.01,0.00)$);
+\draw[arrblk] (4.85,4.45) -- ($(r4.west)+(-0.01,0.00)$);
+\draw[arrblk] (4.85,3.60) -- ($(r5.west)+(-0.01,0.00)$);
+
+% =========================================================
+% STATIC BRANCH
+% =========================================================
+\node[lab] at (0.70,2.45) {Static coastal\\graph};
+
+\node (sg) at (0.85,1.70) {\GraphIcon};
+
+\node[
+  enc,
+  fill=green,
+  minimum width=2.05cm,
+  minimum height=0.74cm
+] (se) at (3.25,1.70)
+{Static\\GraphSAGE};
+
+\node[
+  read,
+  minimum width=2.00cm,
+  minimum height=0.70cm
+] (sr) at (6.25,1.70)
+{Static cross-attn\\readout};
+
+\node[
+  box,
+  fill=lightgreen,
+  minimum width=2.00cm,
+  minimum height=0.68cm
+] (stok) at (6.25,0.50)
+{Static station\\tokens};
+
+\draw[arr] (sg.east) -- (se.west);
+\draw[arr] (se.east) -- (sr.west);
+\draw[arr] (sr.south) -- (stok.north);
+
+% The same 3D station descriptor also conditions the static-graph readout.
+% Enter from above so this arrow does not overlap the Static GraphSAGE output.
+\draw[
+  -{Latex[length=2.7mm,width=2.0mm]},
+  draw=black,
+  line width=0.85pt
+] (mbus_bot) -- (6.25,2.55) -- (sr.north);
+
+\begin{scope}[on background layer]
+  \node[group, fit=(meta)(r1)(r2)(r3)(r4)(r5)(sr)] (rdgroup) {};
+  \node[gtitle] at ($(rdgroup.north)+(0,0.24)$)
+  {Station-conditioned readout};
+\end{scope}
+
+% =========================================================
+% CONCAT NODE: static station token + forecast-time M2/time embedding
+% =========================================================
+\node[
+  smallbox,
+  fill=sky,
+  minimum width=1.90cm,
+  minimum height=0.62cm
+] (concat) at (8.85,2.65)
+{Tide-aware\\static token};
+
+\node[
+  smallbox,
+  fill=sky,
+  minimum width=1.90cm,
+  minimum height=0.56cm
+] (m2) at (8.85,0.50)
+{M2 phase +\\time embedding};
+
+\draw[arr] (stok.east) -- (concat.south);
+\draw[arr] (m2.north) -- (concat.south);
+
+% =========================================================
+% FEATURE FUSION (5 readouts converge into +)
+% =========================================================
+\node[
+  box,
+  fill=sky,
+  minimum width=1.10cm,
+  minimum height=0.82cm
+] (plus) at (8.85,5.30)
+{\Large $+$};
+
+\draw[arr] (r1.east) -- ++(0.38,0) |- ($(plus.west)+(0,0.32)$);
+\draw[arr] (r2.east) -- ++(0.38,0) |- ($(plus.west)+(0,0.16)$);
+\draw[arr] (r3.east) -- (plus.west);
+\draw[arr] (r4.east) -- ++(0.38,0) |- ($(plus.west)+(0,-0.16)$);
+\draw[arr] (r5.east) -- ++(0.38,0) |- ($(plus.west)+(0,-0.32)$);
+\draw[arr] (concat.north) -- (plus.south);
+
+% =========================================================
+% TEMPORAL TRANSFORMER
+% =========================================================
+\node[
+  trans,
+  minimum width=2.20cm,
+  minimum height=0.88cm
+] (trf) at (11.80,5.30)
+{Temporal\\Transformer};
+
+\node[
+  smallbox,
+  fill=lightorange,
+  minimum width=2.05cm,
+  minimum height=0.60cm
+] (hist) at (11.80,3.90)
+{historical time\\embedding};
+
+\draw[arr] (plus.east) -- (trf.west);
+\draw[arr] (hist.north) -- (trf.south);
+
+\begin{scope}[on background layer]
+  \node[group, fit=(trf)(hist)] (tgroup) {};
+  \node[gtitle] at ($(tgroup.north)+(0,0.34)$)
+  {Temporal\\learning};
+\end{scope}
+
+% =========================================================
+% HORIZON-CONDITIONED DECODING
+% =========================================================
+\node[
+  read,
+  minimum width=1.85cm,
+  minimum height=1.05cm
+] (ha) at (14.55,5.30)
+{Horizon\\cross-attn};
+
+\node[
+  smallbox,
+  fill=lightorange,
+  minimum width=1.85cm,
+  minimum height=0.60cm
+] (hemb) at (14.55,3.75)
+{Horizon\\embedding};
+
+\draw[arr] (trf.east)
+--
+node[above,font=\scriptsize,black] {$K,V$}
+(ha.west);
+
+\draw[arr] (hemb.north)
+--
+node[right,font=\scriptsize,black] {$Q$}
+(ha.south);
+
+\begin{scope}[on background layer]
+  \node[group, fit=(ha)(hemb)] (hgroup) {};
+  \node[gtitle] at ($(hgroup.north)+(0,0.34)$)
+  {Horizon-conditioned\\decoding};
+\end{scope}
+
+% =========================================================
+% STATION SELF-ATTENTION
+% =========================================================
+\node[
+  box,
+  fill=sky,
+  minimum width=2.95cm,
+  minimum height=0.95cm
+] (ssa) at (17.45,5.30)
+{\StationIcon\\[-1mm]
+ \textbf{Station self-attn}\\
+ \scriptsize gauge--gauge coherence};
+
+\draw[arr] (ha.east) -- (ssa.west);
+
+% =========================================================
+% LATENT PATH (dedicated lower lane, clean drop from ssa)
+% =========================================================
+\node[
+  smallbox,
+  fill=white,
+  minimum width=1.85cm,
+  minimum height=0.60cm
+] (target) at (11.80,1.45)
+{Target surge\\$\bm y$};
+
+\node[
+  latent,
+  minimum width=2.30cm,
+  minimum height=0.76cm
+] (post) at (14.55,1.45)
+{Posterior encoder\\
+ \scriptsize $q(\bm z\mid\bm c,\bm y)$};
+
+\node[
+  latent,
+  minimum width=2.10cm,
+  minimum height=0.76cm
+] (zsam) at (17.45,1.45)
+{Latent sample\\
+ \scriptsize $\bm z=\bm\mu+\bm\sigma\epsilon$};
+
+\node[
+  latent,
+  dashed,
+  minimum width=2.00cm,
+  minimum height=0.62cm
+] (prior) at (17.45,3.0)
+{Inference\\
+ \scriptsize $\bm z\sim\mathcal N(0,I)$};
+
+\draw[arr] (target.east) -- (post.west);
+\draw[arr] (post.east) -- (zsam.west);
+\draw[arrpurp] (prior.south) -- (zsam.north);
+
+%\draw[arrblk] (mean.east) -- ++(0.30,0) |- ($(dist.west)+(0,0.24)$);
+%\draw[arrblk] (sig.east) -- ++(0.30,0) |- ($(dist.west)+(0,-0.24)$);
+
+% Context to posterior: clean vertical drop from ssa.south to a lower lane,
+% then horizontally left into posterior.east via its top corner is shorter;
+% instead route along y=2.85 lane (free) and enter posterior from the north.
+\draw[arrblk] (ssa.south) -- (post.north);
+
+% =========================================================
+% MEAN AND UNCERTAINTY HEADS
+% =========================================================
+\node[
+  head,
+  minimum width=2.50cm,
+  minimum height=0.86cm
+] (mean) at (20.80,6.30)
+{Mean head\\
+ \scriptsize base + gated tail\\
+ \scriptsize $\mu_{\rm surge}(\bm c,\bm z)$};
+
+\node[
+  head,
+  minimum width=2.50cm,
+  minimum height=0.86cm
+] (sig) at (20.80,4.05)
+{Noise scale\\
+ \scriptsize scalar\\
+ \scriptsize $\log\sigma_y$ (shared)};
+
+% Fork from ssa.east to both heads via a vertical bus at x=19.15
+\coordinate (forktop) at (19.15,6.30);
+\coordinate (forkmid) at (19.15,5.30);
+\coordinate (forkbot) at (19.15,4.05);
+
+\draw[arrblk,-] (ssa.east) -- (forkmid);
+\draw[arrblk,-] (forkmid) -- (forktop);
+\draw[arrblk] (forktop) -- (mean.west);
+%\draw[arrblk] (forkbot) -- (sig.west);
+
+% Latent z -> Mean head: lane at x=19.45, between head fork bus (x=19.15)
+% and head west edge (~19.55). Goes up and over the top of the heads,
+% dropping into the left side of mean.north so the arrow tip clears the label.
+\draw[arrpurp] (zsam.east) -- (19.45,1.45) -- (19.45,7.3) -- ($(mean.north)+(0.0,0.38)$) -- ($(mean.north)+(-0,0)$);
+
+% =========================================================
+% SURGE DISTRIBUTION
+% =========================================================
+\node[
+  box,
+  fill=lightpurple,
+  minimum width=2.55cm,
+  minimum height=0.98cm
+] (dist) at (24.05,5.30)
+{\DistIcon\\[-1mm]
+ \textbf{Surge distribution}\\
+ \scriptsize $\mu_{\rm surge},\,\sigma_y$};
+
+\draw[arrblk] (mean.east) -- ++(0.30,0) |- ($(dist.west)+(0,0.24)$);
+\draw[arrblk] (sig.east) -- ++(0.30,0) |- ($(dist.west)+(0,-0.24)$);
+
+% =========================================================
+% DECODER GROUP BOX (encloses ONLY the probabilistic decoder,
+% excludes tide reattachment which is a deterministic post-step)
+% =========================================================
+\coordinate (probwest) at ($(target.west)+(-0.2,0)$);
+\coordinate (probeast) at ($(dist.east)+(-0.25,0)$);
+
+\begin{scope}[on background layer]
+  \node[
+    groupclear,
+    fit=(probwest)(probeast)(ssa)(target)(post)(zsam)(prior)(mean)(sig)
+  ] (probgroup) {};
+
+  \node[gtitle] at ($(probgroup.north)+(0,0.24)$)
+  {Probabilistic station--horizon decoder};
+\end{scope}
+
+% =========================================================
+% TIDE REATTACHMENT (outside decoder group, deterministic post-step)
+% =========================================================
+\node[
+  smallbox,
+  fill=white,
+  minimum width=2.40cm,
+  minimum height=0.78cm
+] (tide) at (24.05,0.15)
+{\textbf{Tide reattach}\\\scriptsize (ADCIRC tide)};
+
+\newcommand{\OutputIcon}{%
+\begin{tikzpicture}[scale=0.42,baseline=-0.5ex]
+  % baseline
+  \draw[navy,line width=0.65pt] (0,0) -- (4.8,0);
+
+  % vertical sample stems
+  \foreach \x in {0.0,0.4,...,4.8}{
+    \draw[navy,dashed,line width=0.45pt]
+      (\x,0) -- (\x,{0.55*sin(180*\x)});
+  }
+
+  % sine curve
+  \draw[navy,line width=1.05pt,smooth,domain=0:4.8,samples=120]
+    plot (\x,{0.55*sin(180*\x)});
+
+  % sample markers
+  \foreach \x in {0.0,0.4,...,4.8}{
+    \filldraw[fill=white,draw=navy,line width=0.65pt]
+      (\x,{0.55*sin(180*\x)}) circle (1.4pt);
+  }
+\end{tikzpicture}}
+
+\newcommand{\EnsembleIcon}{%
+\begin{tikzpicture}[scale=0.42,baseline=-0.5ex]
+  \draw[navy,line width=0.65pt] (0,0) -- (4.8,0);
+  \foreach \a/\p in {0.42/0.12,0.48/-0.10,0.55/0.06,0.50/-0.04}{
+    \draw[navy!45,line width=0.55pt,smooth,domain=0:4.8,samples=100]
+      plot (\x,{\a*sin(180*(\x+\p))});
+  }
+  \draw[navy,line width=1.05pt,smooth,domain=0:4.8,samples=120]
+    plot (\x,{0.50*sin(180*\x)});
+\end{tikzpicture}}
+
+\newcommand{\ObsTideIcon}{%
+\begin{tikzpicture}[scale=0.42,baseline=-0.5ex]
+  \draw[navy,line width=0.65pt] (0,0) -- (4.8,0);
+  \fill[sky]
+    plot[smooth,domain=0:4.8,samples=60] (\x,{0.45*sin(180*\x)+0.10})
+    -- plot[smooth,domain=4.8:0,samples=60] (\x,{0.45*sin(180*\x)-0.10})
+    -- cycle;
+  \draw[navy,line width=1.05pt,smooth,domain=0:4.8,samples=120]
+    plot (\x,{0.45*sin(180*\x)});
+  \foreach \t/\d in {0.4/0.05,1.2/-0.06,2.0/0.04,2.8/-0.05,3.6/0.06,4.4/-0.04}{
+    \fill[purple] (\t,{0.45*sin(180*\t)+\d}) circle (1.6pt);
+  }
+\end{tikzpicture}}
+
+\node[
+  box,
+  fill=lightgreen,
+  minimum width=3.10cm,
+  minimum height=1.3cm
+] (out) at (18.0,-0.5)
+{\OutputIcon\\[0.5mm]
+ \textbf{Storm-tide}\\samples / quantiles};
+
+% dist drops south outside the group, then meets tide.north
+\draw[arrblk] (dist.south) -- (tide.north);
+\draw[arr] (tide.south) -- ++(0.0,-0.05) |- ($(out.east)+(-0.0,0)$);
+
+% =========================================================
+% OBSERVATION-INFORMED CORRECTION
+% =========================================================
+% =========================================================
+% OBSERVATION-INFORMED CORRECTION
+% =========================================================
+
+\newcommand{\ObsIcon}{%
+\begin{tikzpicture}[scale=0.23,baseline=-0.5ex]
+  \draw[navy,line width=0.70pt] (0,-0.15)--(0,1.35);
+  \draw[navy,line width=0.70pt] (-0.45,0.15)--(0,0.55)--(0.45,0.15);
+  \draw[navy,line width=0.70pt] (-0.38,0.88)--(0,1.20)--(0.38,0.88);
+  \fill[sky,draw=navy,line width=0.50pt] (0,0.55) circle (2.7pt);
+  \fill[sky,draw=navy,line width=0.50pt] (0,1.20) circle (2.7pt);
+\end{tikzpicture}}
+
+\newcommand{\CorrectionIcon}{%
+\begin{tikzpicture}[scale=0.23,baseline=-0.5ex]
+  \draw[navy,line width=0.60pt] (-1.05,0)--(1.05,0);
+  \draw[navy,line width=0.75pt,domain=-0.95:0.95,samples=40]
+    plot (\x,{0.72*exp(-2.6*(\x+0.28)*(\x+0.28))});
+  \draw[purple,line width=0.75pt,domain=-0.95:0.95,samples=40]
+    plot (\x,{0.72*exp(-2.6*(\x-0.28)*(\x-0.28))});
+  \draw[-{Latex[length=1.7mm,width=1.2mm]},purple,line width=0.65pt]
+    (-0.28,0.90)--(0.28,0.90);
+\end{tikzpicture}}
+
+\newcommand{\ContextIcon}{%
+\begin{tikzpicture}[scale=0.24,baseline=-0.5ex]
+  \draw[navy,line width=0.70pt] (-0.85,-0.65)--(-1.02,-0.65)--(-1.02,0.65)--(-0.85,0.65);
+  \draw[navy,line width=0.70pt] (0.85,-0.65)--(1.02,-0.65)--(1.02,0.65)--(0.85,0.65);
+  \foreach \x/\y in {-0.58/0.38,-0.18/-0.12,0.22/0.18,0.60/-0.38}{
+    \fill[sky,draw=navy,line width=0.45pt] (\x,\y) circle (2.1pt);
+  }
+\end{tikzpicture}}
+
+\newcommand{\FeatureIcon}{%
+\begin{tikzpicture}[scale=0.23,baseline=-0.5ex]
+  \draw[navy,line width=0.60pt,-{Latex[length=1.4mm,width=1.0mm]}] (-0.9,0)--(0.95,0);
+  \draw[navy,line width=0.60pt,-{Latex[length=1.4mm,width=1.0mm]}] (0,-0.72)--(0,0.85);
+  \draw[purple,line width=0.78pt] (-0.70,-0.45)--(0.72,0.55);
+  \foreach \x/\y in {-0.62/-0.38,-0.18/-0.05,0.25/0.18,0.63/0.49}{
+    \fill[lightpurple,draw=purple,line width=0.42pt] (\x,\y) circle (1.9pt);
+  }
+\end{tikzpicture}}
+
+\newcommand{\RidgeIcon}{%
+\begin{tikzpicture}[scale=0.23,baseline=-0.5ex]
+  \draw[navy,line width=0.58pt] (-0.95,-0.62)--(-0.95,0.72);
+  \draw[navy,line width=0.58pt] (-0.95,-0.62)--(0.98,-0.62);
+  \draw[purple,line width=0.82pt] (-0.78,-0.42)--(0.78,0.50);
+  \foreach \x/\y in {-0.72/-0.28,-0.38/-0.18,-0.05/0.12,0.30/0.08,0.68/0.58}{
+    \fill[lightpurple,draw=purple,line width=0.42pt] (\x,\y) circle (2.0pt);
+  }
+\end{tikzpicture}}
+
+% Frozen-context branch
+% Frozen-context branch
+\node[
+  head,
+  minimum width=2.55cm,
+  minimum height=0.82cm
+] (fctx) at (14.40,-3.00)
+{\textbf{Frozen context}\\
+ \scriptsize $\bm c\in\mathbb R^{64}$};
+
+\node[
+  head,
+  minimum width=2.55cm,
+  minimum height=0.82cm
+] (cfeat) at (14.40,-4.27)
+{\textbf{Context features}\\
+ \scriptsize $\bm\phi=[\operatorname{std}(P\bm c)\Vert\bm e_h]$};
+
+\node[
+  latent,
+  minimum width=2.85cm,
+  minimum height=1.08cm
+] (ridge) at (14.40,-5.80)
+{\RidgeIcon\\[0.5mm]
+ \textbf{Weighted ridge}\\
+ \scriptsize $\Delta_{g,h}=\widehat{\bm\beta}_g^{\!\top}\bm\phi$};
+
+% Native ensemble correction directly below the existing SPECTRA output
+\node[
+  latent,
+  minimum width=2.85cm,
+  minimum height=1.08cm
+] (omap) at (18.00,-3.00)
+{\CorrectionIcon\\[-0.5mm]
+ \textbf{Output mapping}\\
+ \scriptsize $(\widehat d_s,\sigma_{s,\Delta})$};
+
+\node[
+  box,
+  fill=lightgreen,
+  minimum width=3.05cm,
+  minimum height=1.18cm
+] (matched) at (18.00,-4.75)
+{\EnsembleIcon\\[0.5mm]
+ \textbf{Matched ensemble}\\
+ \scriptsize $\widetilde s_k$};
+
+% Development observations, placed on the right to keep fitting arrows clear
+\node[
+  smallbox,
+  fill=white,
+  minimum width=2.35cm,
+  minimum height=1.00cm
+] (obs) at (22.60,-3.00)
+{\textbf{NOAA observations}\\
+ \scriptsize $y^{\rm obs}$};
+
+% Merge and final observation-informed ensemble
+\node[
+  box,
+  fill=sky,
+  minimum width=1.05cm,
+  minimum height=0.82cm
+] (oplus) at (18.00,-6.95)
+{\Large $+$};
+
+\node[
+  box,
+  fill=lightgreen,
+  minimum width=3.90cm,
+  minimum height=1.38cm
+] (obsout) at (22.60,-6.95)
+{\ObsTideIcon\\[0.5mm]
+ \textbf{Observation-informed storm tide}\\
+ \scriptsize $\widehat y^{\rm ctx}_k=\widetilde s_k+\Delta_{g,h}$};
+
+% Existing SPECTRA output enters the output mapping directly.
+\draw[arr] (out.south) -- (omap.north);
+\node[font=\scriptsize,text=navy,fill=white,inner sep=1pt]
+  at ($(out.south)!0.53!(omap.north)+(0.38,0)$) {$\{s_k\}$};
+\draw[arr] (omap.south) -- (matched.north);
+
+% Frozen deterministic representation tapped from the existing c-path.
+\coordinate (ctap) at ($(ssa.south)!0.34!(post.north)$);
+
+\draw[arrpurp]
+  (ssa.south east)
+  -- ++(0.0,0)
+  -- (18.95,0.80)
+  -- (12.70,0.80)
+  -- (12.70,-3.00)
+  -- (fctx.west);
+
+
+
+\draw[arr] (fctx.south) -- (cfeat.north);
+\draw[arr] (cfeat.south) -- (ridge.north);
+
+% Both correction pathways meet at one isolated addition node.
+\draw[arr] (matched.south) -- (oplus.north);
+\draw[arr] (ridge.south) -- (14.40,-6.95) -- (oplus.west);
+\draw[arr] (oplus.east) -- (obsout.west);
+
+% Development-only fitting arrows with unobstructed endpoints.
+\draw[arrpurp] (obs.west) -- (omap.east);
+\node[font=\tiny,text=purple,fill=white,inner sep=1pt]
+  at (20.50,-3.00) {[fit $(\widehat d_s,\sigma_{s,\Delta})$]};
+\draw[arrpurp]
+  (obs.south) -- (22.60,-5.80) -- (ridge.east);
+\node[font=\tiny,text=purple,fill=white,inner sep=1pt]
+  at (20.55,-5.80) {[fit $\Delta_{g,h}$ to $y^{\rm obs}-\widetilde s$]};
+
+% Compact fixed boundary with the title away from all incoming arrows.
+\begin{scope}[on background layer]
+  \node[
+    groupclear,
+    minimum width=12.90cm,
+    minimum height=6.05cm
+  ] (corrgroup) at (18.55,-4.95) {};
+  \node[gtitle,anchor=west]
+    at ($(corrgroup.north west)+(0.55,0.24)$)
+    {Observation-informed correction};
+\end{scope}
+
+\end{tikzpicture}
+
+\end{document}
